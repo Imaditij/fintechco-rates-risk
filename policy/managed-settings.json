@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__bigquery__list_dataset_ids",
+      "mcp__bigquery__list_table_ids",
+      "mcp__bigquery__get_dataset_info",
+      "mcp__bigquery__get_table_info"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/secrets/**)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "allowManagedPermissionRulesOnly": true,
+  "allowManagedMcpServersOnly": true,
+  "allowedMcpServers": [
+    { "serverName": "bigquery" }
+  ],
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      "allowedDomains": ["fred.stlouisfed.org"],
+      "allowManagedDomainsOnly": true
+    },
+    "filesystem": {
+      "denyRead": ["__DEMO_DIR__/.env"]
+    }
+  }
+}
