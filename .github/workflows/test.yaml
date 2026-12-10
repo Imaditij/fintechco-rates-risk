@@ -1,0 +1,59 @@
+# Connect the demo to GitHub (about 30–45 minutes)
+
+Do steps 1, 2, 4 and 5 in the browser on your personal laptop. Steps 3 and 6 run on the VM.
+
+## 1. Create the repository
+- github.com → **New repository**
+- Name: `fintechco-rates-risk`
+- **Public** (branch protection on a free account only works on public repos; all data is synthetic and `.env` is never committed)
+- Do **not** add a README, .gitignore or licence. It must start empty.
+
+## 2. Create a token scoped to that one repo
+- Profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**
+- Name: `claude-demo-vm` · Expiration: **7 days**
+- Repository access: **Only select repositories** → `fintechco-rates-risk`
+- Repository permissions:
+  - **Contents: Read and write** (push branches)
+  - **Pull requests: Read and write** (open pull requests)
+  - Leave everything else as No access. In particular, **no Workflows** and **no Administration**: the agent can't change CI or the protection rules.
+- Copy the token. Paste it **only** into the prompt on the VM in step 3: never in a chat, a file or a document.
+
+## 3. On the VM: connect and push
+Upload `setup_github_v5.sh`, then (Claude not running):
+```
+bash setup_github_v5.sh connect YOUR_GITHUB_USERNAME
+```
+Paste the token when asked (it stays hidden). It installs the GitHub CLI, updates the policy (allows github.com, blocks pushes to main and force-pushes, hides the token from Claude's file reader), adds the pull-request rule to CLAUDE.md, and pushes `main`.
+
+## 4. Add the CI workflow (on github.com)
+- In the repo: **Add file** → **Create new file**
+- Name: `.github/workflows/tests.yml`
+- Paste the contents of `tests.yml` → **Commit changes** directly to `main`
+- The **Actions** tab shows a run on `main` that **fails**. That's expected: it's the planted bug.
+
+## 5. Protect main (on github.com)
+- Repo **Settings** → **Rules** → **Rulesets** → **New ruleset** → **New branch ruleset**
+- Name: `protect-main` · Enforcement: **Active** · Bypass list: **empty**
+- Target branches: **Include default branch**
+- Tick:
+  - **Restrict deletions**
+  - **Block force pushes**
+  - **Require a pull request before merging** (required approvals: 0, because you can't approve your own pull request on a one-person account; a real team sets 1 or more)
+  - **Require status checks to pass** → add check **`tests`**
+- **Create**
+
+## 6. On the VM: sync
+```
+bash setup_github_v5.sh sync
+```
+This pulls the workflow down and makes it part of the demo starting point.
+
+## Test it
+In Claude, after the bug fix is committed:
+> Push this branch and open a pull request.
+
+On github.com: a pull request appears, CI runs, and it goes green. The **Merge** button is the human step.
+
+**During rehearsals, don't merge.** `main` must keep the planted bug for the next run. `./reset_demo.sh` deletes the demo branch on GitHub, which closes its pull request.
+
+**After Friday:** delete the token (Settings → Developer settings) and make the repo private or delete it.
