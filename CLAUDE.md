@@ -25,7 +25,9 @@ Measures how US interest-rate moves affect FinTechCo's consumer loan book
 ## Conventions
 - Python 3, pandas, numpy, matplotlib, plotly, pytest. Dependencies are already installed in `.venv`; do not pip install.
 - Type hints on public functions. Keep functions small and testable.
-- Run `pytest -q` before every commit. Small commits, conventional messages (feat:, fix:, test:, chore:).
+- Work on a feature branch (`feat/<topic>` or `fix/<topic>`); never commit directly to `main`.
+- Small commits, conventional messages (feat:, fix:, test:, chore:). A pre-commit hook runs the test suite and blocks commits with failing tests.
+- To share work: push the feature branch to `origin` and open a pull request with `gh pr create` (clear title, summary of the change and the test results). Never push to `main`, never force-push. A human reviews and merges; CI runs the tests on every pull request.
 - Dashboards: a single self-contained HTML file in `out/` (plotly with the JS embedded, no CDN).
 
 ## Security
